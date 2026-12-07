@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+
+# 공식 페이지 스냅샷: 대조용으로 작업본에만 둔다(남의 페이지 사본이라 공개하지 않음)
+sources/

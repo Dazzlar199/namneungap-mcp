@@ -1,0 +1,19 @@
+[project]
+name = "namneungap"
+version = "0.1.0"
+description = "남는값: 오픈마켓 채널별 판매가·마진 계산 MCP 서버 (Streamable HTTP)"
+requires-python = ">=3.10"
+dependencies = ["mcp==1.30.0"]
+
+[project.scripts]
+namneungap = "namneungap.server:main"
+
+[tool.setuptools]
+packages = ["namneungap"]
+
+[tool.setuptools.package-data]
+namneungap = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

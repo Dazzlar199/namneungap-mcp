@@ -1,0 +1,76 @@
+{
+ "about": "기획서 테스트 시나리오 5개. 질문 원문, 에이전트가 부를 도구와 인자, 기대값(채널별). tests/test_scenarios.py 와 scripts/smoke_http.py 가 같은 파일을 쓴다. 수수료표 판 2026-11-27.",
+ "table_version": "2026-11-27",
+ "scenarios": [
+  {
+   "id": "S1",
+   "title": "목표 마진으로 채널별 판매가 정하기",
+   "question": "공급가 12,000원, 공급처 배송비 3,000원, 무료배송으로 팔 건데 마진 15% 남기려면 스마트스토어·쿠팡·G마켓에 얼마로 올려야 해? (가공식품, 스마트스토어는 일반 등급·네이버 유입)",
+   "tool": "price_for_margin",
+   "arguments": {"supply_price": 12000, "supply_shipping": 3000, "target_margin_pct": 15,
+                 "channels": ["smartstore", "coupang", "gmarket"],
+                 "categories": {"coupang": "식품", "gmarket": "가공식품"}},
+   "expect": {
+    "smartstore": {"list_price": 19200, "paid_price": 19200, "total_fee": 1273, "profit": 2927, "margin_pct": 15.24},
+    "coupang":    {"list_price": 20200, "paid_price": 20200, "total_fee": 2141, "profit": 3059, "margin_pct": 15.14},
+    "gmarket":    {"list_price": 20900, "paid_price": 20900, "total_fee": 2717, "profit": 3183, "margin_pct": 15.23}
+   }
+  },
+  {
+   "id": "S2",
+   "title": "20% 할인으로 보이게 하면서 마진 15% 지키기",
+   "question": "같은 상품을 20% 할인으로 보이게 하고 싶어. 마진 15%는 지키고.",
+   "tool": "price_for_margin",
+   "arguments": {"supply_price": 12000, "supply_shipping": 3000, "target_margin_pct": 15, "discount_pct": 20,
+                 "channels": ["smartstore", "coupang", "gmarket"],
+                 "categories": {"coupang": "식품", "gmarket": "가공식품"}},
+   "expect": {
+    "smartstore": {"list_price": 24000, "paid_price": 19200, "total_fee": 1273, "profit": 2927, "margin_pct": 15.24},
+    "coupang":    {"list_price": 25300, "paid_price": 20200, "total_fee": 2141, "profit": 3059, "margin_pct": 15.14},
+    "gmarket":    {"list_price": 27400, "paid_price": 21900, "total_fee": 3562, "profit": 3338, "margin_pct": 15.24}
+   }
+  },
+  {
+   "id": "S3",
+   "title": "결제가는 그대로 두고 할인 표시만 걸면?",
+   "question": "지금 19,900원에 파는데, 결제가는 그대로 두고 판매가만 올려서 20% 할인으로 보이게 하면 채널마다 얼마나 덜 남아? 같은 이익을 지키려면 얼마로 해야 해?",
+   "tool": "discount_impact",
+   "arguments": {"price": 19900, "discount_pct": 20, "supply_price": 12000, "supply_shipping": 3000,
+                 "channels": ["smartstore", "coupang", "gmarket"],
+                 "categories": {"coupang": "식품", "gmarket": "가공식품"}},
+   "expect": {
+    "smartstore": {"take_home_loss_if_keep_paid_won": 0, "keep_paid_price.list_price": 24900, "keep_same_profit.paid_price": 19900, "keep_same_profit.list_price": 24900},
+    "coupang":    {"take_home_loss_if_keep_paid_won": 0, "keep_paid_price.list_price": 24900, "keep_same_profit.paid_price": 19900, "keep_same_profit.list_price": 24900},
+    "gmarket":    {"take_home_loss_if_keep_paid_won": 650, "keep_paid_price.list_price": 24900, "keep_paid_price.total_fee": 3237, "keep_same_profit.paid_price": 20700, "keep_same_profit.list_price": 25900}
+   }
+  },
+  {
+   "id": "S4",
+   "title": "지금 가격 점검과 적자 경고",
+   "question": "공급가 12,000원·배송비 3,000원짜리를 16,900원에 팔고 있는데 괜찮아?",
+   "tool": "margin_at_price",
+   "arguments": {"price": 16900, "supply_price": 12000, "supply_shipping": 3000,
+                 "channels": ["smartstore", "coupang", "gmarket"],
+                 "categories": {"coupang": "식품", "gmarket": "가공식품"}},
+   "expect": {
+    "smartstore": {"total_fee": 1120, "profit": 780, "margin_pct": 4.62, "warning": null, "breakeven_paid_price": 16100},
+    "coupang":    {"total_fee": 1791, "profit": 109, "margin_pct": 0.64, "warning": null, "breakeven_paid_price": 16800},
+    "gmarket":    {"total_fee": 2197, "profit": -297, "margin_pct": -1.76, "warning": "적자", "breakeven_paid_price": 17300}
+   }
+  },
+  {
+   "id": "S5",
+   "title": "광고비를 얼마까지 써도 되나",
+   "question": "19,900원에 팔면 광고비는 매출의 몇 %까지 써도 돼?",
+   "tool": "breakeven_ad_rate",
+   "arguments": {"price": 19900, "supply_price": 12000, "supply_shipping": 3000,
+                 "channels": ["smartstore", "coupang", "gmarket"],
+                 "categories": {"coupang": "식품", "gmarket": "가공식품"}},
+   "expect": {
+    "smartstore": {"profit": 3581, "max_ad_spend_pct_of_sales": 17.99, "breakeven_roas_pct": 555.72},
+    "coupang":    {"profit": 2791, "max_ad_spend_pct_of_sales": 14.02, "breakeven_roas_pct": 713.01},
+    "gmarket":    {"profit": 2313, "max_ad_spend_pct_of_sales": 11.62, "breakeven_roas_pct": 860.36}
+   }
+  }
+ ]
+}
